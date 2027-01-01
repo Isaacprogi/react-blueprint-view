@@ -1,52 +1,60 @@
-import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import react from "@vitejs/plugin-react";
 import dts from "vite-plugin-dts";
-import { libInjectCss } from "vite-plugin-lib-inject-css";
-import path from "path";
+import type { Plugin } from "vite";
+import { defineConfig } from "vitest/config";
+
+/**
+ * The library injects its own styles at runtime. style.css is still published
+ * so that existing `react-blueprint-view/style.css` imports keep working.
+ */
+function emitStylesheet(): Plugin {
+  return {
+    name: "emit-stylesheet",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "style.css",
+        source: readFileSync(path.resolve(__dirname, "src/index.css"), "utf8"),
+      });
+    },
+  };
+}
+
+// VS Code terminals on Windows can start in "c:\\" instead of "C:\\", which makes
+// Vitest load itself twice and fail.
+const root = __dirname.replace(/^[a-z]:/, (drive) => drive.toUpperCase());
 
 export default defineConfig({
+  root,
+
   plugins: [
-    react({
-      jsxRuntime: "automatic"
-    }),
-    dts({
-      insertTypesEntry: true,
-      rollupTypes: true,
-      outDir: "dist",
-      entryRoot: "src",
-    }),
-    libInjectCss()
+    react(),
+    dts({ rollupTypes: true, entryRoot: "src" }),
+    emitStylesheet(),
   ],
 
   build: {
+    copyPublicDir: false,
     lib: {
       entry: path.resolve(__dirname, "src/index.ts"),
-      name: "React Blueprint",
       formats: ["es", "cjs"],
-      fileName: (format) => `index.${format}.js`
+      fileName: (format) => `index.${format}.js`,
     },
-
-    cssCodeSplit: false,
-
     rollupOptions: {
-      external: [
-        "react",
-        "react-dom",
-        "react-router-dom",
-        "react/jsx-runtime",  
-        "react/jsx-dev-runtime", 
-      ],
-      output: {
-        globals: {
-          react: "React",
-          "react-dom": "ReactDOM",
-          "react-router-dom": "ReactRouterDOM"
-        },
-        assetFileNames: "style.css"
-      }
+      external: ["react", "react-dom", /^react\/jsx/],
+      // Lets Next.js server components import the provider directly.
+      output: { banner: '"use client";' },
     },
-
-    minify: "terser"
+    minify: "terser",
+    terserOptions: { compress: { directives: false } },
   },
 
+  test: {
+    environment: "jsdom",
+    // Without this, `?inline` css imports are blank in tests.
+    css: true,
+  },
 });

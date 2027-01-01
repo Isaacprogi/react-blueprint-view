@@ -37,34 +37,67 @@ export default function App() {
 }
 ```
 
-Toggle Button is visible by default.
-You can hide or show it using the **showToggle** prop.
+Styles are included automatically, so there is no CSS file to import.
 
-You can also control the toggle using the **useBlueprint** hook:
+The blueprint never changes the size or position of your elements. What you see is your real layout.
 
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `showToggle` | `boolean` | `true` | Show the floating toggle button. |
+| `togglePosition` | `"top-left" \| "top-right" \| "bottom-left" \| "bottom-right"` | `"bottom-left"` | Corner the button sits in. |
+| `defaultEnabled` | `boolean` | `false` | Initial state when there is no saved preference. |
+| `shortcut` | `string` | none | Keyboard shortcut, such as `"alt+b"` or `"ctrl+shift+y"`. |
+| `inspect` | `boolean` | `false` | Show an element's tag and size when you hover over it. |
+
+The on/off state is remembered in `localStorage`.
+
+### useBlueprint
+
+Control the blueprint from your own components:
 
 ```tsx
-import { BlueprintProvider, useBlueprint } from "react-blueprint-view";
+import { useBlueprint } from "react-blueprint-view";
 
 function CustomToggle() {
-  const { enabled, toggle } = useBlueprint();
+  const { enabled, toggle, setEnabled } = useBlueprint();
   return <button onClick={toggle}>{enabled ? "ON" : "OFF"}</button>;
 }
-
 ```
 
-
-<!-- ## Ignoring Elements
+### Ignoring elements
 
 ```jsx
 <div data-rbv-ignore>
-  This element will not be affected by the blueprint overlay.
+  This element keeps its normal appearance.
 </div>
+```
 
-``` -->
+### Changing the colours
 
- “Image and video elements are excluded, meaning their content will remain visible while the blueprint is active.”
+```css
+:root {
+  --bp-bg: #05162e;
+  --bp-grid: rgba(59, 130, 246, 0.2);
+  --bp-accent: #3b82f6;
+  --bp-node-bg: rgba(5, 38, 90, 0.5);
+  --bp-text-line: #2f68c5;
+  --bp-control-bg: rgba(59, 130, 246, 0.2);
+}
+```
 
+### Images
+
+`<img>` and `<video>` content stays visible while the blueprint is active. SVGs and CSS background images are replaced by a crossed box.
+
+### Local development
+
+```bash
+npm install
+npm run dev   # demo page
+npm test
+```
 
 ## Contributing
 

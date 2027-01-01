@@ -26,5 +26,5 @@
     "preserveSymlinks": true
 
   },
-  "include": ["src"]
+  "include": ["src", "demo", "test", "utils"]
 }

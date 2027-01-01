@@ -1,58 +1,81 @@
-import { createContext, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import type { ReactElement } from "react";
 import { createPortal } from "react-dom";
-import { applyBlueprint, clearBlueprint } from "./blueprint";
-import { startObserver, stopObserver } from "./observer";
+import { activateBlueprint } from "./blueprint";
+import { BlueprintContext } from "./context";
+import { startInspector } from "./inspector";
 import { InternalToggle } from "./InternalToggle";
-import "../index.css";
-import type { ProviderProps, BlueprintContextType } from "../../utils/type";
+import { isTyping, matchesShortcut } from "./shortcut";
+import { getStored, setStored, subscribe } from "./store";
+import type { ProviderProps } from "../../utils/type";
 
-export const BlueprintContext = createContext<BlueprintContextType | null>(
-  null
-);
-
-const STORAGE_KEY = "rbv-enabled";
+const noopSubscribe = () => () => {};
 
 export function BlueprintProvider({
   children,
   showToggle = true,
-}: ProviderProps) {
-  const [enabled, setEnabled] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
+  togglePosition = "bottom-left",
+  defaultEnabled = false,
+  shortcut,
+  inspect = false,
+}: ProviderProps): ReactElement {
+  // False on the server and during hydration, so the markup always matches.
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
+  const enabled = useSyncExternalStore(
+    subscribe,
+    () => getStored() ?? defaultEnabled,
+    () => false
+  );
 
-    return localStorage.getItem(STORAGE_KEY) === "true";
-  });
-
-  const toggle = () => setEnabled((v) => !v);
-
+  const toggle = useCallback(
+    () => setStored(!(getStored() ?? defaultEnabled)),
+    [defaultEnabled]
+  );
 
   useEffect(() => {
-    if (typeof document === "undefined") return;
-
-    if (enabled) {
-      document.body.classList.add("rbv-enabled");
-      applyBlueprint(document.body);
-      startObserver();
-    } else {
-      document.body.classList.remove("rbv-enabled");
-      clearBlueprint(document.body);
-      stopObserver();
-    }
+    if (enabled) return activateBlueprint();
   }, [enabled]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (enabled && inspect) return startInspector();
+  }, [enabled, inspect]);
 
-    localStorage.setItem(STORAGE_KEY, String(enabled));
-  }, [enabled]);
+  useEffect(() => {
+    if (!shortcut) return;
+
+    const hasModifier = /(ctrl|alt|meta|cmd)\s*\+/i.test(shortcut);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || !matchesShortcut(event, shortcut)) return;
+      if (!hasModifier && isTyping(event)) return;
+      event.preventDefault();
+      toggle();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [shortcut, toggle]);
+
+  const context = useMemo(
+    () => ({ enabled, toggle, setEnabled: setStored }),
+    [enabled, toggle]
+  );
 
   return (
-    <BlueprintContext.Provider value={{ enabled, toggle }}>
+    <BlueprintContext.Provider value={context}>
       {children}
 
       {showToggle &&
-        typeof document !== "undefined" &&
+        mounted &&
         createPortal(
-          <InternalToggle enabled={enabled} toggle={toggle} />,
+          <InternalToggle
+            enabled={enabled}
+            toggle={toggle}
+            position={togglePosition}
+          />,
           document.body
         )}
     </BlueprintContext.Provider>

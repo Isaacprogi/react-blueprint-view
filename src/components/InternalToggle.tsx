@@ -1,18 +1,25 @@
+import type { TogglePosition } from "../../utils/type";
+
 export type Props = {
   enabled: boolean;
   toggle: () => void;
+  position: TogglePosition;
 };
 
-export function InternalToggle({ enabled, toggle }: Props) {
+export function InternalToggle({ enabled, toggle, position }: Props) {
+  const [vertical, horizontal] = position.split("-");
+
   return (
     <button
+      type="button"
       data-rbv-ignore
       onClick={toggle}
       aria-label="Toggle Blueprint Mode"
+      aria-pressed={enabled}
       style={{
         position: "fixed",
-        bottom: "16px",
-        left: "16px",
+        [vertical]: "16px",
+        [horizontal]: "16px",
         zIndex: 999999,
         padding: "10px 12px",
         borderRadius: "10px",
