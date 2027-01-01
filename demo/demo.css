@@ -1,0 +1,12 @@
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #fff; color: #1e293b; }
+main { max-width: 800px; margin: 0 auto; padding: 24px 24px 400px; }
+.bar { position: sticky; top: 0; display: flex; gap: 16px; align-items: center; padding: 12px 24px; background: #e2e8f0; z-index: 2; }
+.cards { display: flex; gap: 16px; }
+.card { position: relative; width: 240px; height: 140px; border: 2px solid #94a3b8; padding: 8px; }
+.hero { background-size: cover; }
+.badge { position: absolute; top: -10px; right: -10px; background: #ef4444; color: #fff; padding: 2px 8px; border-radius: 9px; }
+.scroll { overflow-y: auto; }
+form { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 24px 0; }
+.active { background: #22c55e; }
+.ignored { padding: 12px; background: #fef08a; }
+.fixed { position: fixed; right: 16px; bottom: 16px; padding: 12px; background: #0ea5e9; color: #fff; }

@@ -1,73 +1,63 @@
-
-:root {
+/*
+ * Nothing here may change an element's size or position: the blueprint has to
+ * show the real layout. Stick to outlines, backgrounds, colours and decoration.
+ */
+:where(:root) {
   --bp-bg: #05162e;
   --bp-grid: rgba(59, 130, 246, 0.2);
   --bp-accent: #3b82f6;
   --bp-node-bg: rgba(5, 38, 90, 0.5);
-  --bp-text-line: rgba(59, 130, 246, 0.7);
+  --bp-text-line: #2f68c5;
   --bp-control-bg: rgba(59, 130, 246, 0.2);
 }
 
-.rbv-enabled {
+[data-rbv-active] {
   background-color: var(--bp-bg) !important;
-  background-image: 
+  background-image:
     linear-gradient(var(--bp-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px) !important;
   background-size: 25px 25px !important;
-  transition: background 0.3s ease;
 }
 
-.rbv-enabled *:not([data-rbv-ignore]):not([data-rbv-ignore] *) {
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
-  text-shadow: none !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  border-color: transparent !important;
+[data-rbv-active] > body {
+  background: none !important;
 }
 
-.rbv-node {
-  position: relative !important;
+[data-rbv-active] [data-rbv] {
   outline: 1px solid var(--bp-accent) !important;
+  outline-offset: -1px !important;
   background-color: var(--bp-node-bg) !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important; 
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: transparent !important;
 }
 
-
-.rbv-text {
-  position: relative !important;
+[data-rbv-active] [data-rbv]::before,
+[data-rbv-active] [data-rbv]::after {
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
-.rbv-text::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 10%;
-  right: 10%;
-  height: 10px;
-  transform: translateY(-50%);
-  background:
-    linear-gradient(to bottom, var(--bp-text-line) 0%, var(--bp-text-line) 3px, transparent 3px, transparent 100%),
-    linear-gradient(to bottom, var(--bp-text-line) 0%, var(--bp-text-line) 3px, transparent 3px, transparent 100%);
-  background-position: center top, center bottom;
-  background-size: 100% 2px, 100% 2px;
-  background-repeat: no-repeat;
-  pointer-events: none;
-  z-index: 1;
+/* A thick strike-through turns each line of text into a bar of its real width. */
+[data-rbv-active] [data-rbv~="text"] {
+  text-decoration: line-through 0.45em var(--bp-text-line) !important;
 }
 
-
-.rbv-image {
-  position: relative !important;
-  background-color: rgba(59, 130, 246, 0.1) !important;
+[data-rbv-active] [data-rbv~="text"]::placeholder {
+  -webkit-text-fill-color: transparent !important;
 }
 
-.rbv-image::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
+[data-rbv-active] [data-rbv~="control"] {
+  background-color: var(--bp-control-bg) !important;
+  accent-color: var(--bp-accent) !important;
+}
+
+/* Background images and svgs become a crossed placeholder box. */
+[data-rbv-active] [data-rbv~="media"] {
+  background-image:
     linear-gradient(
       to top left,
       transparent calc(50% - 1px),
@@ -79,89 +69,22 @@
       transparent calc(50% - 1px),
       var(--bp-accent),
       transparent calc(50% + 1px)
-    );
-  pointer-events: none;
-  z-index: 1;
+    ) !important;
+  background-position: 0 0 !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
 }
 
-.rbv-control {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-}
-
-.rbv-control[type="checkbox"] {
-  background: rgba(59, 130, 246, 0.2) !important;
-  border: 2px solid var(--bp-accent) !important;
-}
-
-.rbv-control[type="checkbox"]:checked {
-  background: var(--bp-accent) !important;
-}
-
-.rbv-control[type="radio"] {
-  background: rgba(59, 130, 246, 0.2) !important;
-  border: 2px solid var(--bp-accent) !important;
-}
-
-.rbv-control[type="radio"]:checked {
-  background: var(--bp-accent) !important;
-}
-
-.rbv-control[type="range"] {
-  height: 12px !important;
-  border-radius: 999px !important;
-  background: rgba(59, 130, 246, 0.2) !important;
-  border: 2px solid var(--bp-accent) !important;
-}
-
-.rbv-control[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--bp-accent);
-}
-
-.rbv-control select,
-.rbv-control[type="select"] {
-  background: rgba(59, 130, 246, 0.2) !important;
-  border: 2px solid var(--bp-accent) !important;
-}
-
-.rbv-control[type="file"] {
-  position: relative !important;
-  width: 100% !important;
-  height: 44px !important;
-  background: rgba(59, 130, 246, 0.15) !important;
-  border: 2px solid var(--bp-accent) !important;
-  color: transparent !important; 
-  overflow: hidden !important;
-}
-
-.rbv-control[type="file"]::-webkit-file-upload-button {
+[data-rbv-active] svg[data-rbv] * {
   visibility: hidden !important;
 }
 
-.rbv-control[type="file"]::after {
-  content: "Browse";
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  width: 30%;
-  background: rgba(59, 130, 246, 0.25);
-  border-left: 2px solid var(--bp-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--bp-accent);
-  font-weight: 600;
-  pointer-events: none;
+/* Ignored elements sit inside tagged ones, so undo what they inherit. */
+[data-rbv-active] [data-rbv-ignore] {
+  -webkit-text-fill-color: currentcolor;
 }
 
-.rbv-icon {
-  background-color: var(--bp-accent) !important;
-  opacity: 0.4;
+[data-rbv-active] [data-rbv]::file-selector-button {
+  background-color: var(--bp-control-bg) !important;
+  border-color: var(--bp-accent) !important;
 }
-

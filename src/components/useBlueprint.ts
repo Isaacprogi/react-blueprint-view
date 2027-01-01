@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { BlueprintContext } from "./BlueprintProvider";
+import { BlueprintContext } from "./context";
 
 export function useBlueprint() {
   const ctx = useContext(BlueprintContext);
